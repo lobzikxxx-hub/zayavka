@@ -309,7 +309,7 @@
   ul{list-style:none;margin:0;padding:0;position:relative;}
   li.item{
     display:flex;align-items:center;gap:6px;
-    padding:9px 14px;
+    padding:9px 8px 9px 14px;
     border-bottom:1px solid var(--line-soft);
     background:var(--card);
     transition:background .15s;
@@ -366,6 +366,8 @@
     cursor:pointer;
     padding:0;
     font-family:inherit;
+    user-select:none;
+    touch-action:manipulation;
     transition:.15s;
   }
   .qbtn:hover, .qbtn:active{
@@ -374,31 +376,6 @@
     color:var(--rose-deep);
   }
   .qbtn:active{transform:scale(.94);}
-
-  .drag-btn{
-    flex:0 0 auto;
-    width:26px;height:26px;
-    border-radius:50%;
-    border:1px solid var(--line);
-    background:var(--input-bg);
-    color:#a69da0;
-    font-size:13px;
-    letter-spacing:-1px;
-    line-height:1;
-    display:flex;align-items:center;justify-content:center;
-    cursor:grab;
-    padding:0;
-    font-family:inherit;
-    touch-action:none;
-    user-select:none;
-    transition:.15s;
-  }
-  .drag-btn:hover, li.item.dragging .drag-btn{
-    background:var(--rose-soft);
-    border-color:#6e3f54;
-    color:var(--rose-deep);
-  }
-  .drag-btn:active{cursor:grabbing;}
 
   .del-btn{
     flex:0 0 auto;
@@ -420,6 +397,32 @@
     border-color:#7d3d55;
     color:var(--rose-deep);
   }
+
+  .drag-btn{
+    flex:0 0 auto;
+    width:18px;height:24px;
+    border-radius:6px;
+    border:1px solid var(--line);
+    background:var(--input-bg);
+    color:#a69da0;
+    font-size:11px;
+    letter-spacing:-1.5px;
+    line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    cursor:grab;
+    padding:0;
+    margin-left:1px;
+    font-family:inherit;
+    touch-action:none;
+    user-select:none;
+    transition:.15s;
+  }
+  .drag-btn:hover, li.item.dragging .drag-btn{
+    background:var(--rose-soft);
+    border-color:#6e3f54;
+    color:var(--rose-deep);
+  }
+  .drag-btn:active{cursor:grabbing;}
 
   body.only-filled li.item:not(.has-qty):not(:focus-within){display:none;}
 
@@ -490,8 +493,9 @@
   @media (max-width:400px){
     .qty input{width:46px;}
     .qbtn{width:27px;height:27px;font-size:14px;}
-    li.item{padding:8px 10px;gap:5px;}
-    .del-btn, .drag-btn{width:24px;height:24px;}
+    li.item{padding:8px 6px 8px 10px;gap:5px;}
+    .del-btn{width:24px;height:24px;}
+    .drag-btn{width:16px;height:22px;font-size:10px;}
     .txt{font-size:14px !important;}
   }
 
@@ -622,7 +626,7 @@
   </section>
 
   <footer>
-    <span class="footer-hint">«+» в заголовке — добавить · «⋮⋮» — переместить · «×» — удалить</span>
+    <span class="footer-hint">«+» в заголовке — добавить · «×» — удалить · «⋮⋮» — переместить</span>
     <span class="footer-hint">пустые позиции в заявку не попадут</span>
   </footer>
 </main>
@@ -683,7 +687,7 @@ const DATA = new Array(
     "Трюфельный соус",
     "Морики"
   )},
-  { cat:"МОЛОЧНЫЕ ПРОДУКТЫ", emoji:"🥛", items: new Array(
+  { cat:"МОЛОЧКА", emoji:"🥛", items: new Array(
     "Сыр сливочный",
     "Майонез",
     "Кокосовое молоко",
@@ -693,7 +697,7 @@ const DATA = new Array(
     "Моцарелла",
     "Чедр жидкий"
   )},
-  { cat:"СУХОЙ СКЛАД", emoji:"📦", items: new Array(
+  { cat:"СКЛАД", emoji:"📦", items: new Array(
     "Тортилья",
     "Чёрный кунжут",
     "Белый кунжут",
@@ -736,7 +740,7 @@ const DATA = new Array(
     "Кимчи",
     "Бобы"
   )},
-  { cat:"МОРОЗИЛКА", emoji:"❄️", items: new Array(
+  { cat:"ЗАМОРОЗКА", emoji:"❄️", items: new Array(
     "Картофель фри",
     "Луковые кольца",
     "Сырные палочки",
@@ -1043,19 +1047,19 @@ function createItemRow(item, ci, ul){
   box.appendChild(input);
   box.appendChild(plus);
 
-  const drag = document.createElement("button");
-  drag.type = "button";
-  drag.className = "drag-btn";
-  drag.setAttribute("aria-label", "Переместить позицию");
-  drag.title = "Зажмите и тяните вверх или вниз";
-  drag.textContent = "⋮⋮";
-
   const del = document.createElement("button");
   del.type = "button";
   del.className = "del-btn";
   del.setAttribute("aria-label", "Удалить позицию");
   del.title = "Удалить";
   del.textContent = "×";
+
+  const drag = document.createElement("button");
+  drag.type = "button";
+  drag.className = "drag-btn";
+  drag.setAttribute("aria-label", "Переместить позицию");
+  drag.title = "Зажмите и тяните вверх или вниз";
+  drag.textContent = "⋮⋮";
 
   input.addEventListener("input", function(){
     const v = input.value;
@@ -1065,8 +1069,23 @@ function createItemRow(item, ci, ul){
     pushToCloud(false);
   });
 
-  minus.addEventListener("click", function(){ bump(input, -1); });
-  plus.addEventListener("click", function(){ bump(input, 1); });
+  minus.addEventListener("pointerdown", function(e){ e.preventDefault(); });
+  plus.addEventListener("pointerdown", function(e){ e.preventDefault(); });
+
+  minus.addEventListener("click", function(e){
+    e.preventDefault();
+    if (document.activeElement && document.activeElement.tagName === "INPUT"){
+      document.activeElement.blur();
+    }
+    bump(input, -1);
+  });
+  plus.addEventListener("click", function(e){
+    e.preventDefault();
+    if (document.activeElement && document.activeElement.tagName === "INPUT"){
+      document.activeElement.blur();
+    }
+    bump(input, 1);
+  });
   del.addEventListener("click", function(e){
     e.stopPropagation();
     removeItem(id, ci, text);
@@ -1076,8 +1095,8 @@ function createItemRow(item, ci, ul){
 
   li.appendChild(span);
   li.appendChild(box);
-  li.appendChild(drag);
   li.appendChild(del);
+  li.appendChild(drag);
 
   rows[id] = { li: li, input: input };
   return li;
