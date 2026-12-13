@@ -802,6 +802,7 @@ const DATA = new Array(
 );
 
 const KEY_COL = "zakaz-vk-mira15-col-v1";
+const KEY_CACHE = "zakaz-vk-mira15-cache-v1";
 
 const app = document.getElementById("app");
 const fill = document.getElementById("fill");
@@ -824,6 +825,31 @@ let removedBase = {};
 let orderMap = {};
 
 try { collapsed = JSON.parse(localStorage.getItem(KEY_COL)) || {}; } catch(e){ collapsed = {}; }
+
+function saveLocalCache(){
+  try {
+    localStorage.setItem(KEY_CACHE, JSON.stringify({
+      qty: qty,
+      custom: custom,
+      removedBase: removedBase,
+      orderMap: orderMap,
+      note: noteEl.value || ""
+    }));
+  } catch(e){}
+}
+
+let hasLocalCache = false;
+try {
+  const cached = JSON.parse(localStorage.getItem(KEY_CACHE));
+  if (cached && typeof cached === "object"){
+    qty = cached.qty || {};
+    custom = cached.custom || {};
+    removedBase = cached.removedBase || {};
+    orderMap = cached.orderMap || {};
+    if (typeof cached.note === "string") noteEl.value = cached.note;
+    hasLocalCache = true;
+  }
+} catch(e){}
 
 const rows = {};
 const sectionRefs = new Array();
@@ -849,6 +875,7 @@ onValue(connectedRef, function(snap){
 function saveCol(){ try{ localStorage.setItem(KEY_COL, JSON.stringify(collapsed)); }catch(e){} }
 
 function pushToCloud(immediate){
+  saveLocalCache();
   setSyncStatus("syncing", "Сохранение…");
   const doWrite = function(){
     const payload = {
@@ -1306,11 +1333,16 @@ onValue(stateRef, function(snapshot){
     noteEl.value = data.note;
   }
 
+  saveLocalCache();
   buildUI();
   update();
   setSyncStatus("online", "Онлайн");
 }, function(err){
   console.error(err);
+  if (!hasLoadedRemote && !hasLocalCache){
+    buildUI();
+    update();
+  }
   setSyncStatus("error", "Нет доступа");
 });
 
@@ -1505,8 +1537,10 @@ noteEl.addEventListener("input", function(){
   pushToCloud(false);
 });
 
-buildUI();
-update();
+if (hasLocalCache){
+  buildUI();
+  update();
+}
 syncToggleAllLabel();
 </script>
 </body>
