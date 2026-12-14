@@ -518,26 +518,28 @@
     #printSheet{
       display:block !important;
       width:100%;
-      padding: 9mm 12mm;
+      padding: 12mm 22mm;
       color:#000;
     }
+    .ps-wrap{
+      width:86%;
+      max-width:142mm;
+      margin:0 auto;
+    }
     .ps-header{
-      margin-bottom:7px;
-      line-height:1.25;
-      display:flex;
-      align-items:baseline;
-      justify-content:space-between;
-      flex-wrap:wrap;
-      gap:8px;
+      margin-bottom:9px;
+      line-height:1.35;
+      display:block;
     }
     .ps-title{
-      font-size:12.5pt;
+      font-size:14pt;
       font-weight:700;
       letter-spacing:.4px;
       text-transform:uppercase;
+      margin-bottom:3px;
     }
     .ps-meta{
-      font-size:9.5pt;
+      font-size:10pt;
     }
     .ps-table{
       width:100%;
@@ -546,9 +548,9 @@
     }
     .ps-table th, .ps-table td{
       border:1px solid #000;
-      padding:3.5px 6px;
-      font-size:10pt;
-      line-height:1.25;
+      padding:5px 8px;
+      font-size:11pt;
+      line-height:1.3;
       color:#000;
       vertical-align:middle;
       word-wrap:break-word;
@@ -557,31 +559,31 @@
       font-weight:700;
       text-align:center;
       text-transform:uppercase;
-      font-size:9pt;
-      padding:4.5px 4px;
+      font-size:9.5pt;
+      padding:6px 4px;
       background:#fff;
     }
     .ps-cat-row td{
       font-weight:700;
       text-transform:uppercase;
-      font-size:9.5pt;
-      line-height:1.25;
+      font-size:10.5pt;
+      line-height:1.3;
       background:#efefef !important;
       -webkit-print-color-adjust:exact;
       print-color-adjust:exact;
-      padding:4px 8px;
+      padding:5px 8px;
       letter-spacing:.3px;
     }
     .ps-col-name{
-      width:65%;
+      width:54%;
       text-align:left;
     }
     .ps-col-qty{
-      width:13%;
+      width:18%;
       text-align:center;
     }
     .ps-col-fact{
-      width:22%;
+      width:28%;
       text-align:center;
     }
     .ps-table tr{
@@ -589,9 +591,9 @@
       page-break-inside:avoid;
     }
     .ps-note{
-      margin-top:8px;
-      font-size:9.5pt;
-      line-height:1.3;
+      margin-top:10px;
+      font-size:10pt;
+      line-height:1.35;
     }
   }
 </style>
@@ -1374,6 +1376,7 @@ function buildPrintSheet(){
   const note = noteEl.value.trim();
 
   let html = "";
+  html += '<div class="ps-wrap">';
   html += '<div class="ps-header">';
   html += '<div class="ps-title">АКТ ПЕРЕМЕЩЕНИЯ</div>';
   html += '<div class="ps-meta">С точки: Мира 15 &nbsp;→&nbsp; На точку: ВК &nbsp;|&nbsp; Дата: <u>' + escapeHtml(date) + '</u></div>';
@@ -1403,6 +1406,7 @@ function buildPrintSheet(){
   if (note){
     html += '<div class="ps-note"><b>Комментарий:</b> ' + escapeHtml(note) + '</div>';
   }
+  html += '</div>';
 
   printSheet.innerHTML = html;
   return true;
